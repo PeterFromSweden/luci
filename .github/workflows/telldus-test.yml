@@ -1,0 +1,31 @@
+name: telldus test
+
+on:
+  push:
+    branches: [ "claude/project-thread-ktgxrw" ]
+
+jobs:
+  eslint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: latest
+      - run: |
+          npm install --no-audit --no-fund --save-dev eslint@9 @eslint/json@latest @eslint/js @eslint/markdown eslint-plugin-jsdoc globals
+          npx eslint $(git ls-files 'applications/luci-app-telldus-mqtt/*.js' 'applications/luci-app-telldus-mqtt/*.json' 'applications/luci-app-telldus-mqtt/*.md')
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build
+        uses: openwrt/gh-action-sdk@v11
+        env:
+          ARCH: x86_64-master
+          FEEDNAME: packages_ci
+          PACKAGES: luci-app-telldus-mqtt
+          INDEX: 1
+          V: s
+      - run: ls -l bin/packages/x86_64/packages_ci/
